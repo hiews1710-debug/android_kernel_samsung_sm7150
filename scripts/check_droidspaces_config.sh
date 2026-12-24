@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${1:-out/.config}"
+
+if [[ ! -f "$CONFIG_FILE" ]]; then
+    echo "check_droidspaces_config: config file not found: $CONFIG_FILE" >&2
+    exit 1
+fi
+
+required=(
+    CONFIG_SYSCTL
+    CONFIG_SYSVIPC
+    CONFIG_POSIX_MQUEUE
+    CONFIG_NAMESPACES
+    CONFIG_PID_NS
+    CONFIG_UTS_NS
+    CONFIG_IPC_NS
+    CONFIG_NET_NS
+    CONFIG_USER_NS
+    CONFIG_SECCOMP
+    CONFIG_SECCOMP_FILTER
+    CONFIG_CGROUPS
+    CONFIG_CGROUP_DEVICE
+    CONFIG_CGROUP_SCHED
+    CONFIG_FAIR_GROUP_SCHED
+    CONFIG_CGROUP_FREEZER
+    CONFIG_CGROUP_NET_PRIO
+    CONFIG_CGROUP_PIDS
+    CONFIG_CPUSETS
+    CONFIG_CGROUP_CPUACCT
+    CONFIG_SWAP
+    CONFIG_MEMCG
+    CONFIG_MEMCG_SWAP
+    CONFIG_MEMCG_SWAP_ENABLED
+    CONFIG_DEVTMPFS
+    CONFIG_OVERLAY_FS
+    CONFIG_TMPFS
+    CONFIG_TMPFS_POSIX_ACL
+    CONFIG_TMPFS_XATTR
+    CONFIG_FW_LOADER
+    CONFIG_FW_LOADER_USER_HELPER
+    CONFIG_VETH
+    CONFIG_BRIDGE
+    CONFIG_NETFILTER
+    CONFIG_NETFILTER_ADVANCED
+    CONFIG_BRIDGE_NETFILTER
+    CONFIG_NF_CONNTRACK
+    CONFIG_NF_CONNTRACK_IPV4
+    CONFIG_NF_NAT_IPV4
+    CONFIG_NF_NAT_MASQUERADE_IPV4
+    CONFIG_IP_NF_IPTABLES
+    CONFIG_IP_NF_FILTER
+    CONFIG_IP_NF_NAT
+    CONFIG_IP_NF_TARGET_MASQUERADE
+    CONFIG_NETFILTER_XT_TARGET_TCPMSS
+    CONFIG_NETFILTER_XT_MATCH_ADDRTYPE
+    CONFIG_NF_CT_NETLINK
+    CONFIG_NF_NAT
+    CONFIG_NF_NAT_REDIRECT
+    CONFIG_NF_TABLES
+    CONFIG_IP_ADVANCED_ROUTER
+    CONFIG_IP_MULTIPLE_TABLES
+    CONFIG_IPV6
+    CONFIG_IPV6_MULTIPLE_TABLES
+    CONFIG_NF_CONNTRACK_IPV6
+    CONFIG_NF_NAT_IPV6
+    CONFIG_NF_NAT_MASQUERADE_IPV6
+    CONFIG_IP6_NF_IPTABLES
+    CONFIG_IP6_NF_FILTER
+    CONFIG_IP6_NF_MANGLE
+    CONFIG_IP6_NF_NAT
+    CONFIG_IP6_NF_TARGET_MASQUERADE
+    CONFIG_MACVLAN
+    CONFIG_BLK_DEV_LOOP
+    CONFIG_EXT4_FS
+    CONFIG_FUSE_FS
+    CONFIG_TUN
+)
+
+firewall=(
+    CONFIG_NETFILTER_XT_MATCH_COMMENT
+    CONFIG_NETFILTER_XT_MATCH_STATE
+    CONFIG_NETFILTER_XT_MATCH_CONNTRACK
+    CONFIG_NETFILTER_XT_MATCH_MULTIPORT
+    CONFIG_NETFILTER_XT_MATCH_HL
+    CONFIG_NETFILTER_XT_MATCH_LIMIT
+    CONFIG_NETFILTER_XT_MATCH_HASHLIMIT
+    CONFIG_NETFILTER_XT_MATCH_OWNER
+    CONFIG_NETFILTER_XT_MATCH_PKTTYPE
+    CONFIG_NETFILTER_XT_MATCH_MARK
+    CONFIG_NETFILTER_XT_MATCH_RECENT
+    CONFIG_IP_NF_TARGET_REJECT
+    CONFIG_IP6_NF_TARGET_REJECT
+    CONFIG_NETFILTER_XT_TARGET_LOG
+    CONFIG_NETFILTER_XT_TARGET_MARK
+    CONFIG_NETFILTER_XT_TARGET_NFLOG
+    CONFIG_IP_SET
+    CONFIG_IP_SET_HASH_IP
+    CONFIG_IP_SET_HASH_NET
+    CONFIG_NETFILTER_XT_SET
+    CONFIG_NETFILTER_NETLINK_QUEUE
+    CONFIG_NETFILTER_NETLINK_LOG
+)
+
+forbidden=(
+    CONFIG_ANDROID_PARANOID_NETWORK
+)
+
+failed=0
+
+check_y() {
+    local opt="$1"
+    local group="$2"
+    if grep -qx "${opt}=y" "$CONFIG_FILE"; then
+        echo "  ok   ${opt}=y (${group})"
+    else
+        echo "  FAIL ${opt} is not y (${group})"
+        failed=1
+    fi
+}
+
+echo "Droidspaces kernel config check: ${CONFIG_FILE}"
+
+echo "--- required ---"
+for opt in "${required[@]}"; do
+    check_y "$opt" required
+done
+
+echo "--- firewall support ---"
+for opt in "${firewall[@]}"; do
+    check_y "$opt" firewall
+done
+
+echo "--- must be off ---"
+for opt in "${forbidden[@]}"; do
+    if grep -qx "${opt}=y" "$CONFIG_FILE"; then
+        echo "  FAIL ${opt} must not be enabled"
+        failed=1
+    else
+        echo "  ok   ${opt} disabled"
+    fi
+done
+
+if [[ "$failed" -ne 0 ]]; then
+    echo "Droidspaces config check FAILED"
+    exit 1
+fi
+
+echo "Droidspaces config check PASSED"

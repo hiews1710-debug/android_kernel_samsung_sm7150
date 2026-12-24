@@ -31,6 +31,10 @@ CONFIG_LTO_CLANG=y
 
     make $BUILD_VAR temp_defconfig
     rm arch/arm64/configs/temp_defconfig
+
+    if [[ "$DEVICE" == "a71" ]]; then
+        bash scripts/check_droidspaces_config.sh out/.config
+    fi
 }
 
 build_dtb() {
