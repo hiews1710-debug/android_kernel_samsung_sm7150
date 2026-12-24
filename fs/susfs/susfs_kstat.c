@@ -1261,7 +1261,8 @@ static_assert(offsetof(struct statx, stx_mtime) == 0x70, "statx.stx_mtime");
 
 static_assert(offsetof(struct statx, stx_dev_major) == 0x88, "statx.stx_dev_major");
 static_assert(offsetof(struct statx, stx_dev_minor) == 0x8c, "statx.stx_dev_minor");
-static_assert(offsetof(struct statx, __spare2) == 0x90, "statx.__spare2");
+static_assert(offsetof(struct statx, stx_mnt_id) == 0x90, "statx.stx_mnt_id");
+static_assert(offsetof(struct statx, __spare2) == 0x98, "statx.__spare2");
 static_assert(sizeof(struct statx) == 256, "statx size");
 static_assert(sizeof(((struct statx *)0)->stx_ino) == 8, "statx stx_ino is u64");
 static_assert(sizeof(((struct statx *)0)->stx_size) == 8, "statx stx_size is u64");

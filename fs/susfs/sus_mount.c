@@ -1083,7 +1083,7 @@ static int sus_mount_statx_ret(struct kretprobe_instance *ri, struct pt_regs *re
         return 0;
 
     atomic_inc(&n_statx_hits);
-    if (copy_from_user(&id, (void __user *)(ubuf + offsetof(struct statx, __spare2)),
+    if (copy_from_user(&id, (void __user *)(ubuf + offsetof(struct statx, stx_mnt_id)),
                        sizeof(id))) {
         atomic_inc(&n_statx_copyfail);
         return 0;
@@ -1094,7 +1094,7 @@ static int sus_mount_statx_ret(struct kretprobe_instance *ri, struct pt_regs *re
         return 0;
     }
     shown = (u64)new_id;
-    if (copy_to_user((void __user *)(ubuf + offsetof(struct statx, __spare2)),
+    if (copy_to_user((void __user *)(ubuf + offsetof(struct statx, stx_mnt_id)),
                      &shown, sizeof(shown))) {
         atomic_inc(&n_statx_copyfail);
         return 0;
