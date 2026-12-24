@@ -13,6 +13,9 @@ on:
           type: string
           required: false
 
+permissions:
+  contents: write
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
